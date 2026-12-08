@@ -1,30 +1,34 @@
 
-const express = require('express');
-const fs = require('fs');
+const { MongoClient } = require("mongodb");
+require("dotenv").config();
 
-const app = express();
+const client = new MongoClient(process.env.MONGO_URI);
 
-app.get('/', (req, res) => {
-    fs.readFile('home.html', 'utf8', (err, data) => {
-        if (err) return res.send('Error loading Home');
-        res.send(data);
-    });
-});
+async function main() {
+    try {
+        await client.connect();
 
-app.get('/about', (req, res) => {
-    fs.readFile('about.html', 'utf8', (err, data) => {
-        if (err) return res.send('Error loading About');
-        res.send(data);
-    });
-});
+        console.log("MongoDB Connected Successfully!");
 
-app.get('/contact', (req, res) => {
-    fs.readFile('contact.html', 'utf8', (err, data) => {
-        if (err) return res.send('Error loading Contact');
-        res.send(data);
-    });
-});
+        const db = client.db("studentDB");
 
-app.listen(3000, () => {
-    console.log('Server running at http://localhost:3000');
-});
+        const students = db.collection("students");
+
+        await students.insertOne({
+            name: "Bishesh",
+            rollNo: 101,
+            course: "BCA"
+        });
+
+        console.log("Database: studentDB");
+        console.log("Collection: students");
+        console.log("Student inserted successfully!");
+
+    } catch (error) {
+        console.log("Error:", error);
+    } finally {
+        await client.close();
+    }
+}
+
+main();

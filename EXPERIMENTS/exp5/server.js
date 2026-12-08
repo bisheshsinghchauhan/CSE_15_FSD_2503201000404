@@ -1,72 +1,45 @@
 
-import express from "express";
-import { buildSchema } from "graphql";
-import { createHandler } from "graphql-http/lib/use/express";
-import { ruruHTML } from "ruru/server";
-
+const express = require('express');
 const app = express();
 
-// Sample user data
+app.use(express.json());
+
 let users = [
-  { id: "1", name: "Bishesh", age: 20 },
-  { id: "2", name: "Rahul", age: 21 }
+    { id: 1, name: "Rahul" },
+    { id: 2, name: "Aman" }
 ];
 
-// GraphQL schema
-const schema = buildSchema(`
-  type User {
-    id: ID!
-    name: String!
-    age: Int!
-  }
+// GET - Fetch all users
+app.get('/users', (req, res) => {
+    res.json(users);
+});
 
-  type Query {
-    hello: String
-    users: [User]
-    user(id: ID!): User
-  }
+// POST - Add a new user
+app.post('/users', (req, res) => {
+    const user = req.body;
+    users.push(user);
+    res.send("User added successfully");
+});
 
-  type Mutation {
-    addUser(name: String!, age: Int!): User
-  }
-`);
+// PUT - Update a user
+app.put('/users/:id', (req, res) => {
+    const id = Number(req.params.id);
+    const user = users.find(u => u.id === id);
 
-// Resolvers
-const root = {
-  hello: () => "Welcome to Express GraphQL API!",
+    if (!user) return res.status(404).send("User not found");
 
-  users: () => users,
+    user.name = req.body.name;
+    res.send("User updated successfully");
+});
 
-  user: ({ id }) => users.find(user => user.id === id),
-
-  addUser: ({ name, age }) => {
-    const newUser = {
-      id: String(users.length + 1),
-      name,
-      age
-    };
-
-    users.push(newUser);
-    return newUser;
-  }
-};
-
-// GraphQL endpoint
-app.all(
-  "/graphql",
-  createHandler({
-    schema,
-    rootValue: root
-  })
-);
-
-// GraphiQL interface
-app.get("/", (req, res) => {
-  res.type("html");
-  res.end(ruruHTML({ endpoint: "/graphql" }));
+// DELETE - Delete a user
+app.delete('/users/:id', (req, res) => {
+    const id = Number(req.params.id);
+    users = users.filter(u => u.id !== id);
+    res.send("User deleted successfully");
 });
 
 // Start server
-app.listen(4000, () => {
-  console.log("Server running at http://localhost:4000");
+app.listen(3000, () => {
+    console.log("Server running on port 3000");
 });

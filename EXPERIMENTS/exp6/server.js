@@ -1,45 +1,30 @@
 
 const express = require('express');
+const fs = require('fs');
+
 const app = express();
 
-app.use(express.json());
-
-let users = [
-    { id: 1, name: "Rahul" },
-    { id: 2, name: "Aman" }
-];
-
-// GET - Fetch all users
-app.get('/users', (req, res) => {
-    res.json(users);
+app.get('/', (req, res) => {
+    fs.readFile('home.html', 'utf8', (err, data) => {
+        if (err) return res.send('Error loading Home');
+        res.send(data);
+    });
 });
 
-// POST - Add a new user
-app.post('/users', (req, res) => {
-    const user = req.body;
-    users.push(user);
-    res.send("User added successfully");
+app.get('/about', (req, res) => {
+    fs.readFile('about.html', 'utf8', (err, data) => {
+        if (err) return res.send('Error loading About');
+        res.send(data);
+    });
 });
 
-// PUT - Update a user
-app.put('/users/:id', (req, res) => {
-    const id = Number(req.params.id);
-    const user = users.find(u => u.id === id);
-
-    if (!user) return res.status(404).send("User not found");
-
-    user.name = req.body.name;
-    res.send("User updated successfully");
+app.get('/contact', (req, res) => {
+    fs.readFile('contact.html', 'utf8', (err, data) => {
+        if (err) return res.send('Error loading Contact');
+        res.send(data);
+    });
 });
 
-// DELETE - Delete a user
-app.delete('/users/:id', (req, res) => {
-    const id = Number(req.params.id);
-    users = users.filter(u => u.id !== id);
-    res.send("User deleted successfully");
-});
-
-// Start server
 app.listen(3000, () => {
-    console.log("Server running on port 3000");
+    console.log('Server running at http://localhost:3000');
 });
